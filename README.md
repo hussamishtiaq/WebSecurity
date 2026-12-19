@@ -1,4 +1,8 @@
-# Visio Spark 2026: Build, Break & Secure
+# 🛡️ Web Security Lab: Build, Break & Secure
+
+A deliberately vulnerable employee portal, its fixed version and a security test console that proves the difference.
+
+**Visio Spark 2026: Build, Break & Secure**
 
 | Team ID | University | Serial number |
 | --- | --- | --- |
@@ -9,14 +13,49 @@
 | `vulnerable_app/` | Employee portal with five deliberate flaws | http://127.0.0.1:5000 |
 | `fixed_app/` | The same portal, remediated | http://127.0.0.1:5000 |
 | `pentest_tool/` | Security Test Console | http://127.0.0.1:5001 |
-| `evidence/` | Report, exports and screenshots (start with `REPORT.pdf`) | |
+| `evidence/` | Report, exports and screenshots (before and after runs, HTTP exchanges) | |
 
 **Local lab use only.** Never expose the vulnerable build to a shared or public network. All data is synthetic.
 
 **Stack note:** the participant brief names Python, Flask and SQLite. This submission uses React, Tailwind CSS,
 Node.js, Express and SQLite, as proposed in the team's SRS. This needs organizer approval.
 
-## Setup
+## 🚀 Project Status
+
+Competition submission: all three applications are built.
+
+## 🧱 Architecture Overview
+
+```text
+Security Test Console (:5001)
+   ↓  HTTP requests to one fixed local target
+Vulnerable or fixed portal (:5000)
+   ↓
+Express + server-side sessions
+   ↓
+SQLite
+```
+
+## 🔹 Vulnerabilities and fixes
+
+| ID | Flaw | Fix |
+| --- | --- | --- |
+| V1 | SQL injection on login | Parameterised queries |
+| V2 | Quick login skips the password | Same password check as normal login |
+| V3 | Admin access through `?role=admin` | Role read from the database |
+| V4 | Reading another user's profile (IDOR) | Ownership check |
+| V5 | Reflected XSS in search | Output escaping |
+
+## 📁 Project Structure
+
+```text
+├── vulnerable_app/   # client/ (React) and server/ (Express)
+├── fixed_app/        # same layout, remediated
+├── pentest_tool/     # test console and scanner
+└── evidence/         # recorded results
+```
+
+## ⚙️ Setup
 
 Needs Node.js 22.13 or newer. Run all commands in this folder.
 
@@ -24,7 +63,7 @@ Needs Node.js 22.13 or newer. Run all commands in this folder.
 npm run setup      # installs packages (internet needed once), builds the pages, resets both databases
 ```
 
-## Run
+## ▶️ Run
 
 Run **one portal at a time** on port 5000, and the tool in a second terminal. Stop with Ctrl+C.
 
@@ -51,7 +90,7 @@ Saved scan runs are in `pentest_tool/scanner.db`. Delete that file (tool stopped
 | 2 | `employee_b` | `bravo-pass-123` | employee | employee.b@portal.test |
 | 3 | `admin_demo` | `admin-pass-123` | admin | admin.demo@portal.test |
 
-## Using the tool
+## 🧪 Using the tool
 
 1. Check that the header shows the target online and the expected build.
 2. Press **Run all tests** (or **Run test** on one card). Inputs can be changed under **Test inputs**.
@@ -88,7 +127,7 @@ Sign out (or restart the portal) between tests.
 `/search` is rendered on the server on purpose: React escapes text automatically, so a React-only page would not
 show reflected XSS in the HTTP response.
 
-## Security settings
+## 🔒 Security settings
 
 - Both servers listen on `127.0.0.1` only.
 - Server-side sessions with HttpOnly, SameSite=Strict cookies. Nothing is kept in localStorage.
@@ -102,7 +141,7 @@ show reflected XSS in the HTTP response.
 With a portal running: `npm run dev:client -w vulnerable_app` (http://127.0.0.1:5173).
 After changing page code, run `npm run build`.
 
-## Known limitations
+## 📌 Known limitations
 
 - The tool checks five specific behaviours. Passing them does not make the portal production-secure.
 - No login rate limiting or account lockout.
@@ -113,4 +152,15 @@ After changing page code, run `npm run build`.
 - `/search` is public. It lists made-up workplace resources only, never user accounts.
 - Script execution (V5) cannot be proven by the tool; confirm it in a browser.
 - Screenshots in `evidence/` were taken by an automated headless Chrome script, not by hand.
-# Team2_UOK_AJK_3_WebSecurity
+
+## 🛠️ Tech Stack
+
+React · Tailwind CSS · Vite · Node.js · Express · SQLite
+
+## 👨‍💻 Author
+
+**Hussam Ishtiaq** · [GitHub](https://github.com/hussamishtiaq), Team 2, UOK_AJK
+
+## ⭐ Goal
+
+Show how five common web flaws are exploited, how each is fixed and how to verify the fix.
